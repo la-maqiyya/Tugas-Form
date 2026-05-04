@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Form Nilai Mahasiswa</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --ink:       #1a1a2e;
+      --card:      #ffffff;
+      --surface:   #f4f3ef;
+      --border:    #d9d5cc;
+      --accent:    #c8522a;
+      --accent-lt: #f5ebe6;
+      --muted:     #7a7468;
+      --green:     #2e7d52;
+      --green-lt:  #e6f4ec;
+      --radius:    12px;
+    }
+
+    body {
+      min-height: 100vh;
+      background: var(--surface);
+      font-family: 'DM Sans', sans-serif;
+      color: var(--ink);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 40px 16px;
+      background-image:
+        radial-gradient(circle at 10% 20%, rgba(200,82,42,0.07) 0%, transparent 50%),
+        radial-gradient(circle at 90% 80%, rgba(46,125,82,0.07) 0%, transparent 50%);
+    }
+
+    .wrapper {
+      width: 100%;
+      max-width: 520px;
+    }
+
+    /* ── Header ── */
+    .header {
+      text-align: center;
+      margin-bottom: 36px;
+    }
+    .header .badge {
+      display: inline-block;
+      background: var(--accent-lt);
+      color: var(--accent);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      padding: 4px 12px;
+      border-radius: 99px;
+      margin-bottom: 14px;
+    }
+    .header h1 {
+      font-family: 'DM Serif Display', serif;
+      font-size: 2rem;
+      line-height: 1.15;
+      color: var(--ink);
+      margin-bottom: 8px;
+    }
+    .header p {
+      color: var(--muted);
+      font-size: .9rem;
+    }
+
+    /* ── Card ── */
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 36px 32px 32px;
+      box-shadow: 0 4px 24px rgba(0,0,0,.06), 0 1px 4px rgba(0,0,0,.04);
+    }
+
+    /* ── Section divider ── */
+    .section-label {
+      font-size: .7rem;
+      font-weight: 600;
+      letter-spacing: .14em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 16px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    /* ── Fields ── */
+    .field-group { margin-bottom: 28px; }
+
+    .field {
+      margin-bottom: 16px;
+    }
+    label {
+      display: block;
+      font-size: .83rem;
+      font-weight: 600;
+      color: var(--ink);
+      margin-bottom: 6px;
+    }
+    label .req { color: var(--accent); margin-left: 2px; }
+
+    input[type="text"],
+    input[type="number"] {
+      width: 100%;
+      height: 46px;
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius);
+      padding: 0 14px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: .95rem;
+      color: var(--ink);
+      background: #fff;
+      transition: border-color .2s, box-shadow .2s;
+      outline: none;
+    }
+    input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(200,82,42,.12);
+    }
+    input.error {
+      border-color: #e53e3e;
+      box-shadow: 0 0 0 3px rgba(229,62,62,.12);
+    }
+
+    /* ── Readonly (Indeks) ── */
+    #indeks {
+      background: var(--surface);
+      color: var(--muted);
+      cursor: not-allowed;
+      font-weight: 600;
+      font-size: 1.1rem;
+      text-align: center;
+      letter-spacing: .05em;
+    }
+    #indeks.filled {
+      background: var(--green-lt);
+      color: var(--green);
+      border-color: #a0d4b5;
+    }
+
+    /* Nilai fields side by side */
+    .row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    /* ── Inline error message ── */
+    .err-msg {
+      display: none;
+      font-size: .78rem;
+      color: #e53e3e;
+      margin-top: 5px;
+    }
+    .err-msg.visible { display: block; }
+
+    /* ── Result section ── */
+    .result-section { margin-top: 8px; }
+
+    /* ── Rata-rata display ── */
+    .rata-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 14px;
+      margin-bottom: 16px;
+      font-size: .85rem;
+      color: var(--muted);
+    }
+    .rata-bar span:last-child {
+      font-weight: 700;
+      color: var(--ink);
+      font-size: 1rem;
+    }
+
+    /* ── Button ── */
+    .btn-group {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-top: 24px;
+    }
+    button {
+      height: 48px;
+      border: none;
+      border-radius: var(--radius);
+      font-family: 'DM Sans', sans-serif;
+      font-size: .9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform .1s, box-shadow .2s, background .2s;
+    }
+    button:active { transform: scale(.97); }
+
+    .btn-primary {
+      background: var(--ink);
+      color: #fff;
+      box-shadow: 0 2px 12px rgba(26,26,46,.18);
+    }
+    .btn-primary:hover { background: #2d2d4e; box-shadow: 0 4px 18px rgba(26,26,46,.28); }
+
+    .btn-reset {
+      background: transparent;
+      color: var(--muted);
+      border: 1.5px solid var(--border);
+    }
+    .btn-reset:hover { background: var(--surface); color: var(--ink); }
+
+    /* ── Alert Modal ── */
+    .overlay {
+      display: none;
+      position: fixed; inset: 0;
+      background: rgba(26,26,46,.45);
+      backdrop-filter: blur(3px);
+      z-index: 100;
+      align-items: center;
+      justify-content: center;
+    }
+    .overlay.show { display: flex; }
+
+    .modal {
+      background: #fff;
+      border-radius: 18px;
+      padding: 32px 28px 24px;
+      max-width: 360px;
+      width: calc(100% - 32px);
+      box-shadow: 0 20px 60px rgba(0,0,0,.2);
+      animation: popIn .2s ease;
+    }
+    @keyframes popIn {
+      from { transform: scale(.9) translateY(12px); opacity: 0; }
+      to   { transform: scale(1) translateY(0);    opacity: 1; }
+    }
+    .modal-icon {
+      font-size: 2.2rem;
+      margin-bottom: 12px;
+    }
+    .modal h3 {
+      font-family: 'DM Serif Display', serif;
+      font-size: 1.2rem;
+      margin-bottom: 8px;
+    }
+    .modal p {
+      color: var(--muted);
+      font-size: .88rem;
+      line-height: 1.6;
+    }
+    .modal-close {
+      display: block;
+      width: 100%;
+      margin-top: 20px;
+      background: var(--accent);
+      color: #fff;
+      height: 44px;
+      border-radius: 10px;
+    }
+    .modal-close:hover { background: #a8421c; }
+
+    /* ── Grade chip in result ── */
+    .grade-chip {
+      display: none;
+      align-items: center;
+      gap: 14px;
+      background: var(--green-lt);
+      border: 1px solid #a0d4b5;
+      border-radius: var(--radius);
+      padding: 14px 18px;
+      margin-bottom: 16px;
+    }
+    .grade-chip.show { display: flex; }
+    .grade-letter {
+      font-family: 'DM Serif Display', serif;
+      font-size: 2.4rem;
+      color: var(--green);
+      line-height: 1;
+    }
+    .grade-info {
+      font-size: .82rem;
+      color: var(--muted);
+      line-height: 1.7;
+    }
+    .grade-info strong { color: var(--ink); font-size: .95rem; display: block; }
+  </style>
+</head>
+<body>
+
+<div class="wrapper">
+
+  <!-- Header -->
+  <div class="header">
+    <div class="badge">Praktikum Pemrograman Web</div>
+    <h1>Form Nilai Mahasiswa</h1>
+    <p>Isi data dengan lengkap untuk menghitung indeks nilai akhir.</p>
+  </div>
+
+  <!-- Card -->
+  <div class="card">
+
+    <!-- Data Mahasiswa -->
+    <p class="section-label">Data Mahasiswa</p>
+    <div class="field-group">
+      <div class="field">
+        <label for="nama">Nama Mahasiswa <span class="req">*</span></label>
+        <!--
+          JAWABAN PERTANYAAN 2 (DOM):
+          Kita beri setiap elemen sebuah `id` unik.
+          Nantinya di JS kita ambil dengan: document.getElementById('nama').value
+        -->
+        <input type="text" id="nama" placeholder="Contoh: Usman Knalpot" autocomplete="off">
+        <span class="err-msg" id="err-nama"></span>
+      </div>
+    </div>
+
+    <!-- Nilai -->
+    <p class="section-label">Nilai Ujian</p>
+    <div class="field-group">
+      <div class="row-2">
+        <div class="field">
+          <label for="uts">Nilai UTS <span class="req">*</span></label>
+          <input type="number" id="uts" placeholder="0 – 100" min="0" max="100">
+          <span class="err-msg" id="err-uts"></span>
+        </div>
+        <div class="field">
+          <label for="uas">Nilai UAS <span class="req">*</span></label>
+          <input type="number" id="uas" placeholder="0 – 100" min="0" max="100">
+          <span class="err-msg" id="err-uas"></span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Hasil -->
+    <p class="section-label">Hasil Penilaian</p>
+    <div class="result-section">
+
+      <!-- Grade Chip (muncul setelah hitung) -->
+      <div class="grade-chip" id="gradeChip">
+        <div class="grade-letter" id="gradeLetter">A</div>
+        <div class="grade-info">
+          <strong id="gradeLabel">Sangat Baik</strong>
+          <span id="gradeRange">Rata-rata: –</span>
+        </div>
+      </div>
+
+      <!-- Rata-rata -->
+      <div class="rata-bar">
+        <span>Nilai Rata-rata</span>
+        <span id="rata-display">–</span>
+      </div>
+
+      <!-- Indeks Nilai (readonly) -->
+      <div class="field">
+        <label for="indeks">Indeks Nilai</label>
+        <!--
+          JAWABAN PERTANYAAN 1 (Readonly):
+          Atribut `readonly` mencegah pengguna mengetik di textbox ini.
+          Nilainya HANYA bisa diubah melalui JavaScript (DOM manipulation).
+          Berbeda dengan `disabled`, nilai readonly TETAP ikut terkirim jika ada form submit.
+        -->
+        <input type="text" id="indeks" placeholder="—" readonly>
+      </div>
+    </div>
+
+    <!-- Tombol -->
+    <div class="btn-group">
+      <!--
+        JAWABAN PERTANYAAN 6 (Event Handling):
+        Kita gunakan `onclick` pada tombol (bukan `oninput`).
+        Alasannya: validasi saat klik lebih user-friendly — pengguna
+        tidak langsung diinterupsi dengan error saat sedang mengetik.
+        Lihat script.js untuk implementasi lengkapnya.
+      -->
+      <button class="btn-primary" onclick="hitungNilai()">Hitung Nilai</button>
+      <button class="btn-reset"   onclick="resetForm()">Reset</button>
+    </div>
+
+  </div><!-- /card -->
+</div><!-- /wrapper -->
+
+<!-- Alert Modal -->
+<div class="overlay" id="overlay">
+  <div class="modal">
+    <div class="modal-icon">⚠️</div>
+    <h3 id="modal-title">Perhatian</h3>
+    <p id="modal-msg">Terjadi kesalahan.</p>
+    <button class="modal-close" onclick="tutupModal()">OK, Mengerti</button>
+  </div>
+</div>
+
+<!-- Hubungkan file JavaScript eksternal -->
+<script src="script.js"></script>
+
+</body>
+</html>
